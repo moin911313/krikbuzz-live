@@ -1,30 +1,22 @@
-import type { AddressInfo } from 'node:net';
-import type { Server } from 'node:http';
-import { afterEach, expect, test } from 'vitest';
-import { createApp } from '../src/app.js';
+import { expect, test } from 'vitest';
+import type { Db } from '../src/db.js';
+import { get } from './helpers.js';
 
-let server: Server | undefined;
-afterEach(() => server?.close());
-
-async function get(path: string, checkDatabase: () => Promise<void>) {
-  server = createApp({ checkDatabase }).listen(0);
-  await new Promise((done) => server!.once('listening', done));
-  const { port } = server.address() as AddressInfo;
-  const response = await fetch(`http://127.0.0.1:${port}${path}`);
-  return { status: response.status, body: await response.json() };
-}
+const working = { query: async () => ({ rows: [] }) } as unknown as Db;
+const broken = {
+  query: async () => {
+    throw new Error('no database');
+  },
+} as unknown as Db;
 
 test('health is ok when the database answers', async () => {
-  expect(await get('/api/health', async () => {})).toEqual({ status: 200, body: { status: 'ok' } });
+  expect(await get(working, '/api/health')).toEqual({ status: 200, body: { status: 'ok' } });
 });
 
 test('health is 503 when the database is down', async () => {
-  const down = async () => {
-    throw new Error('no database');
-  };
-  expect(await get('/api/health', down)).toEqual({ status: 503, body: { status: 'error' } });
+  expect(await get(broken, '/api/health')).toEqual({ status: 503, body: { status: 'error' } });
 });
 
 test('an unknown API path returns a JSON 404', async () => {
-  expect(await get('/api/nothing', async () => {})).toEqual({ status: 404, body: { error: 'Not found' } });
+  expect(await get(working, '/api/nothing')).toEqual({ status: 404, body: { error: 'Not found' } });
 });

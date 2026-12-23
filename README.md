@@ -29,6 +29,7 @@ To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABAS
 | Feature | Status |
 |---|---|
 | Project setup and health check | Done |
+| Database tables and demo match | Done |
 | Login and roles | Not started |
 | Live feed and simulator | Not started |
 | Realtime WebSocket | Not started |
@@ -40,4 +41,4 @@ To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABAS
 
 | Date | Tool | Used for |
 |---|---|---|
-| 23 Dec 2026 | Claude Code | Planning, project setup, health check and its tests |
+| 23 Dec 2026 | Claude Code | Planning, project setup, health check, database tables and their tests |

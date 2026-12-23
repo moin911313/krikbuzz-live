@@ -1,11 +1,9 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import type { Db } from './db.js';
+import { matchRoutes } from './matches.js';
 
-export type AppDeps = {
-  checkDatabase: () => Promise<void>;
-};
-
-// The app receives what it needs from outside, so tests can pass a fake database.
-export function createApp({ checkDatabase }: AppDeps) {
+// The app receives the database from outside, so tests can pass their own.
+export function createApp({ db }: { db: Db }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '20kb' }));
@@ -13,12 +11,14 @@ export function createApp({ checkDatabase }: AppDeps) {
   // "ok" means the server is up AND it can reach the database.
   app.get('/api/health', async (_req, res) => {
     try {
-      await checkDatabase();
+      await db.query('select 1');
       res.json({ status: 'ok' });
     } catch {
       res.status(503).json({ status: 'error' });
     }
   });
+
+  app.use('/api/matches', matchRoutes(db));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
