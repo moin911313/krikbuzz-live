@@ -1,0 +1,43 @@
+# Krikbuzz Live
+
+A real-time cricket match centre: live score, ball-by-ball feed, predictions, fan chat and AI.
+
+## Run it on your computer
+
+You need Node 22 or newer and Postgres.
+
+```
+npm install
+npm run db:start
+npm run dev
+```
+
+Open http://localhost:5173
+
+`npm run db:start` makes a separate database for this project on port 5433 and writes a `.env` file.
+To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABASE_URL`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the server (4000) and the website (5173) |
+| `npm test` | Runs the tests |
+| `npm run typecheck` | Checks the types |
+| `npm run db:stop` | Stops the project database and keeps its data |
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Project setup and health check | Done |
+| Login and roles | Not started |
+| Live feed and simulator | Not started |
+| Realtime WebSocket | Not started |
+| Predictions and leaderboard | Not started |
+| Fan chat | Not started |
+| AI commentary and Ask the match | Not started |
+
+## AI usage log
+
+| Date | Tool | Used for |
+|---|---|---|
+| 23 Dec 2026 | Claude Code | Planning, project setup, health check and its tests |
