@@ -24,13 +24,17 @@ export async function listMatches(db: Db): Promise<Match[]> {
   return rows;
 }
 
-export async function matchExists(db: Db, id: string): Promise<boolean> {
-  const { rowCount } = await db.query('select 1 from matches where id = $1', [id]);
-  return rowCount === 1;
+// The number of the newest ball, or null if there is no such match.
+export async function getLastSeq(db: Db, id: string): Promise<number | null> {
+  const { rows } = await db.query<{ last_seq: number }>(
+    'select last_seq from matches where id = $1',
+    [id],
+  );
+  return rows[0]?.last_seq ?? null;
 }
 
 // "since" is the last seq the fan already has. Without it they get everything.
-const sinceInput = z.coerce.number().int().min(0).max(2_147_483_647).default(0);
+export const sinceInput = z.coerce.number().int().min(0).max(2_147_483_647);
 
 export function matchRoutes(db: Db, requireAdmin: RequestHandler[]): Router {
   const router = Router();
@@ -40,9 +44,9 @@ export function matchRoutes(db: Db, requireAdmin: RequestHandler[]): Router {
   });
 
   router.get('/:id/balls', async (req, res) => {
-    const since = sinceInput.safeParse(req.query.since);
+    const since = sinceInput.default(0).safeParse(req.query.since);
     if (!since.success) return void res.status(400).json({ error: 'since must be a whole number' });
-    if (!(await matchExists(db, req.params.id))) {
+    if ((await getLastSeq(db, req.params.id)) === null) {
       return void res.status(404).json({ error: 'Match not found' });
     }
     res.json({ balls: await ballsAfter(db, req.params.id, since.data) });

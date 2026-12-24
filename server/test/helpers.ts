@@ -3,7 +3,9 @@ import type { AddressInfo } from 'node:net';
 import pg from 'pg';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
+import type { Ball } from '../src/balls.js';
 import { createPool, type Db } from '../src/db.js';
+import { createHub } from '../src/hub.js';
 
 // Makes a new empty database for one test file and deletes it at the end, so
 // tests use real Postgres but never touch the data of the running app.
@@ -35,6 +37,7 @@ export async function startApp(db: Db) {
   const server = createApp({ db, jwtSecret: testSecret }).listen(0);
   await new Promise((done) => server.once('listening', done));
   const { port } = server.address() as AddressInfo;
+  const hub = createHub(server, db);
 
   const call = async (path: string, { method, body, token }: Options = {}) => {
     const response = await fetch(`http://127.0.0.1:${port}${path}`, {
@@ -47,7 +50,11 @@ export async function startApp(db: Db) {
     });
     return { status: response.status, body: (await response.json()) as any };
   };
-  return { call, stop: () => server.close() };
+  const stop = () => {
+    hub.close();
+    server.close();
+  };
+  return { call, publish: hub.publish, wsUrl: `ws://127.0.0.1:${port}/ws`, stop };
 }
 
 // For tests that need only one GET request.
@@ -58,4 +65,33 @@ export async function get(db: Db, path: string) {
   } finally {
     app.stop();
   }
+}
+
+// A fan's phone: connects and keeps every ball it receives. It uses the
+// WebSocket that is built into Node, which works like the one in a browser.
+export async function connectFan(wsUrl: string, matchId: string, since?: number) {
+  const query = new URLSearchParams({ matchId, ...(since !== undefined && { since: String(since) }) });
+  const socket = new WebSocket(`${wsUrl}?${query}`);
+  const balls: Ball[] = [];
+  const arrivedAt: number[] = [];
+  socket.addEventListener('message', (event) => {
+    arrivedAt.push(Date.now());
+    balls.push(JSON.parse(event.data));
+  });
+  const closed = new Promise<number>((done) =>
+    socket.addEventListener('close', (event) => done(event.code)),
+  );
+  await new Promise((done) => {
+    socket.addEventListener('open', done);
+    socket.addEventListener('error', done);
+  });
+  return {
+    arrivedAt,
+    closed,
+    seqs: () => balls.map((ball) => ball.seq),
+    leave: () => {
+      socket.close();
+      return closed;
+    },
+  };
 }

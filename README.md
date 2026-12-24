@@ -22,6 +22,7 @@ To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABAS
 | `npm run dev` | Starts the server (4000) and the website (5173) |
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks the types |
+| `npm run loadtest` | 50 fans watch together, 10 of them lose network. Add a link to test a live site |
 | `npm run db:stop` | Stops the project database and keeps its data |
 
 ## Logins
@@ -37,7 +38,7 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Database tables and demo match | Done |
 | Login and roles | Done (API) |
 | Ball simulator, score and `balls?since=` | Done (API) |
-| Realtime WebSocket | Not started |
+| Realtime WebSocket with replay of missed balls | Done |
 | Predictions and leaderboard | Not started |
 | Fan chat | Not started |
 | AI commentary and Ask the match | Not started |
@@ -49,3 +50,4 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | 23 Dec 2026 | Claude Code | Planning, project setup, health check, database tables and their tests |
 | 24 Dec 2026 | Claude Code | Sign-up, login, roles, login limit and their tests |
 | 24 Dec 2026 | Claude Code | Cricket rules, ball simulator, balls API and their tests |
+| 24 Dec 2026 | Claude Code | WebSocket hub, replay of missed balls, load test |
