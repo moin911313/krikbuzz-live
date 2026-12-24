@@ -28,7 +28,7 @@ function saveBall(changes: Record<string, unknown> = {}) {
 }
 
 test('two servers starting together run each migration only once', () => {
-  expect(firstRuns.flat().sort()).toEqual(['001_tables.sql', '002_demo_match.sql']);
+  expect(firstRuns.flat().sort()).toEqual(['001_tables.sql', '002_demo_match.sql', '003_simulator.sql']);
 });
 
 test('a restart has nothing left to run', async () => {

@@ -36,7 +36,7 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Project setup and health check | Done |
 | Database tables and demo match | Done |
 | Login and roles | Done (API) |
-| Live feed and simulator | Not started |
+| Ball simulator, score and `balls?since=` | Done (API) |
 | Realtime WebSocket | Not started |
 | Predictions and leaderboard | Not started |
 | Fan chat | Not started |
@@ -48,3 +48,4 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 |---|---|---|
 | 23 Dec 2026 | Claude Code | Planning, project setup, health check, database tables and their tests |
 | 24 Dec 2026 | Claude Code | Sign-up, login, roles, login limit and their tests |
+| 24 Dec 2026 | Claude Code | Cricket rules, ball simulator, balls API and their tests |
