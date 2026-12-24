@@ -18,6 +18,7 @@ export type GameState = {
   runs: number;
   wickets: number;
   legalBalls: number;
+  overStarted: boolean; // also true after a wide as the first ball
   striker: number;
   nonStriker: number;
   nextBatter: number;
@@ -99,6 +100,7 @@ function newInnings(
     runs: 0,
     wickets: 0,
     legalBalls: 0,
+    overStarted: false,
     striker: 0,
     nonStriker: 1,
     nextBatter: 2,
@@ -176,7 +178,14 @@ export function playBall(
     };
   }
 
-  const next: GameState = { ...state, runs, wickets, legalBalls, oversBowled: [...state.oversBowled] };
+  const next: GameState = {
+    ...state,
+    runs,
+    wickets,
+    legalBalls,
+    overStarted: !overDone,
+    oversBowled: [...state.oversBowled],
+  };
   if (outcome.wicket) {
     next.striker = state.nextBatter;
     next.nextBatter += 1;
@@ -193,6 +202,14 @@ export function playBall(
     next.bowler = pickBowler(next.oversBowled, state.bowler, random);
   }
   return { delivery, next };
+}
+
+// A fan may guess an over of this game only before its first ball.
+export function canPredict(state: GameState | null, innings: number, over: number): boolean {
+  if (!state) return true; // nothing was bowled yet
+  if (innings !== state.innings) return innings > state.innings;
+  const current = Math.floor(state.legalBalls / 6) + 1;
+  return state.overStarted ? over > current : over >= current;
 }
 
 // 63 legal balls is "10.3": ten full overs and three balls.

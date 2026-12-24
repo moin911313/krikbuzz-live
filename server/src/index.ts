@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { createPool } from './db.js';
 import { createHub } from './hub.js';
 import { migrate } from './migrate.js';
+import { getLeaderboard } from './predictions.js';
 import { startSimulator } from './simulator.js';
 
 const pool = createPool(config.databaseUrl);
@@ -31,6 +32,13 @@ server.listen(config.port, () => {
 const hub = createHub(server, pool);
 const stopSimulator = startSimulator(pool, (ball) => {
   hub.publish(ball);
+  // An over is finished, so the points changed. We read the table once and send
+  // it to everybody, instead of every fan asking for it.
+  if (ball.ended) {
+    getLeaderboard(pool, ball.matchId)
+      .then((leaderboard) => hub.broadcast(ball.matchId, { type: 'leaderboard', leaderboard }))
+      .catch((error) => console.error('Could not send the leaderboard:', error.message));
+  }
   if (ball.result) console.log(`Game ${ball.gameNo} finished: ${ball.result}`);
 });
 

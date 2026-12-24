@@ -31,3 +31,23 @@ export type Ball = {
 };
 
 export type User = { id: number; email: string; name: string; role: 'fan' | 'admin' };
+
+export type Bucket = '0-5' | '6-10' | '11+';
+
+export type Prediction = {
+  gameNo: number;
+  innings: number;
+  over: number;
+  bucket: Bucket;
+  overRuns: number | null;
+  points: number | null;
+};
+
+export type LeaderboardRow = {
+  rank: number;
+  userId: number;
+  name: string;
+  points: number;
+  correct: number;
+  predictions: number;
+};

@@ -1,10 +1,11 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createAuth } from './auth.js';
-import type { Db } from './db.js';
+import type pg from 'pg';
 import { matchRoutes } from './matches.js';
+import { predictionRoutes } from './predictions.js';
 
 // The app receives the database from outside, so tests can pass their own.
-export function createApp({ db, jwtSecret }: { db: Db; jwtSecret: string }) {
+export function createApp({ db, jwtSecret }: { db: pg.Pool; jwtSecret: string }) {
   const app = express();
   const auth = createAuth(db, jwtSecret);
   app.disable('x-powered-by');
@@ -25,6 +26,7 @@ export function createApp({ db, jwtSecret }: { db: Db; jwtSecret: string }) {
 
   app.use('/api/auth', auth.routes);
   app.use('/api/matches', matchRoutes(db, auth.requireAdmin));
+  app.use('/api/matches', predictionRoutes(db, auth.requireUser));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

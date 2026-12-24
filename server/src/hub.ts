@@ -70,6 +70,12 @@ export function createHub(server: Server, db: Db) {
     }
   }
 
+  // For messages that are not balls. They have no seq and are not replayed.
+  function broadcast(matchId: string, message: object) {
+    const text = JSON.stringify(message);
+    for (const fan of rooms.get(matchId) ?? []) fan.socket.send(text);
+  }
+
   async function join(socket: WebSocket, request: IncomingMessage) {
     const query = new URL(request.url ?? '', 'http://localhost').searchParams;
     const matchId = query.get('matchId');
@@ -140,5 +146,5 @@ export function createHub(server: Server, db: Db) {
     for (const socket of sockets.clients) socket.close(1001, 'Server is restarting');
   }
 
-  return { publish, close };
+  return { publish, broadcast, close };
 }

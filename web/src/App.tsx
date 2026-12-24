@@ -1,13 +1,17 @@
 import { AccountPanel } from './AccountPanel';
 import { BallFeed } from './BallFeed';
 import { ballText } from './ballText';
+import { Leaderboard } from './Leaderboard';
+import { PredictionPanel } from './PredictionPanel';
 import { Scoreboard } from './Scoreboard';
 import { useAccount } from './useAccount';
 import { useMatch } from './useMatch';
+import { usePredictions } from './usePredictions';
 
 export function App() {
   const account = useAccount();
-  const { match, balls, status, retry } = useMatch('demo');
+  const { match, balls, leaderboard, status, retry } = useMatch('demo');
+  const { mine, predict } = usePredictions('demo', account.token, leaderboard);
   const newest = balls[0];
   // Reading every ball aloud would be too much, so a screen reader hears only
   // wickets and the end of an over, innings or game.
@@ -44,6 +48,14 @@ export function App() {
       {match && newest && (
         <>
           <Scoreboard match={match} ball={newest} />
+          <PredictionPanel
+            match={match}
+            ball={newest}
+            loggedIn={account.user !== null}
+            mine={mine}
+            predict={predict}
+          />
+          <Leaderboard rows={leaderboard} userId={account.user?.id} />
           <BallFeed balls={balls} />
         </>
       )}

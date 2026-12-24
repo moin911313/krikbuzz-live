@@ -41,5 +41,18 @@ dt, small { color: #4c6156; font-size: 0.85rem; }
 .mark.wicket { background: #a81c1c; color: #fff; }
 .divider { background: #eef2ef; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-weight: 600; }
 
+.buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.buckets button { font-weight: 700; }
+.buckets button.main:disabled { opacity: 1; }
+.hint { color: #4c6156; }
+h3 { font-size: 0.95rem; margin: 14px 0 4px; }
+.guesses { list-style: none; margin: 0; padding: 0; }
+.guesses li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #e1e8e4; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px 8px 0; border-top: 1px solid #e1e8e4; overflow-wrap: anywhere; }
+th { border-top: 0; color: #4c6156; font-size: 0.85rem; font-weight: 400; }
+th:last-child, td:last-child { text-align: right; padding-right: 0; font-weight: 700; }
+tr.me td { background: #e3f1ea; }
+
 /* Only for screen readers */
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

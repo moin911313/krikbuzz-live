@@ -15,3 +15,19 @@ export function createPool(databaseUrl: string): pg.Pool {
   pool.on('error', (error) => console.error('Database connection lost:', error.message));
   return pool;
 }
+
+// Runs the work completely, or not at all if anything fails.
+export async function inTransaction<T>(pool: pg.Pool, work: (db: Db) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    const result = await work(client);
+    await client.query('commit');
+    return result;
+  } catch (error) {
+    await client.query('rollback').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}

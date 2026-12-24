@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { saveBall, type Ball } from './balls.js';
 import { newGame, pickOutcome, playBall, type GameState, type Rules } from './cricket.js';
+import { scoreOver } from './predictions.js';
 import { getTeam } from './teams.js';
 
 // The task says at least one ball every 3 seconds, so we stay a little faster.
@@ -61,6 +62,7 @@ export async function bowlNextBall(
        where id = $1`,
       [matchId, ball.seq, JSON.stringify(next), next.gameNo],
     );
+    if (delivery.ended) await scoreOver(client, matchId, delivery);
     if (delivery.ended === 'game') {
       await client.query('delete from balls where match_id = $1 and game_no <= $2', [
         matchId,

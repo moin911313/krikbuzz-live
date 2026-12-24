@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { connectToMatch } from './connectToMatch';
-import type { Ball, Match } from './types';
+import type { Ball, LeaderboardRow, Match } from './types';
 
 export type MatchStatus = 'loading' | 'live' | 'reconnecting' | 'notFound' | 'error';
 
@@ -12,6 +12,7 @@ const BALLS_TO_KEEP = 200; // so a page left open all day stays fast
 export function useMatch(matchId: string) {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardRow[] | null>(null);
   const [status, setStatus] = useState<MatchStatus>('loading');
   const [attempt, setAttempt] = useState(0);
 
@@ -29,6 +30,7 @@ export function useMatch(matchId: string) {
         setMatch(found);
         stop = connectToMatch(matchId, Math.max(0, found.lastSeq - BALLS_ON_OPEN), {
           onStatus: setStatus,
+          onLeaderboard: setLeaderboard,
           onBall: (ball) => setBalls((old) => [ball, ...old].slice(0, BALLS_TO_KEEP)),
         });
       })
@@ -36,11 +38,18 @@ export function useMatch(matchId: string) {
         if (!gone) setStatus('error');
       });
 
+    // Later changes come through the WebSocket, after every over.
+    api<{ leaderboard: LeaderboardRow[] }>(`/matches/${matchId}/leaderboard`)
+      .then((data) => {
+        if (!gone) setLeaderboard((now) => now ?? data.leaderboard);
+      })
+      .catch(() => {});
+
     return () => {
       gone = true;
       stop();
     };
   }, [matchId, attempt]);
 
-  return { match, balls, status, retry: () => setAttempt((count) => count + 1) };
+  return { match, balls, leaderboard, status, retry: () => setAttempt((count) => count + 1) };
 }

@@ -34,7 +34,7 @@ type Options = { method?: string; body?: unknown; token?: string };
 // Starts the app on a free port. Use one app for tests that depend on memory,
 // such as the login limit.
 export async function startApp(db: Db) {
-  const server = createApp({ db, jwtSecret: testSecret }).listen(0);
+  const server = createApp({ db: db as pg.Pool, jwtSecret: testSecret }).listen(0);
   await new Promise((done) => server.once('listening', done));
   const { port } = server.address() as AddressInfo;
   const hub = createHub(server, db);
