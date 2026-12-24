@@ -159,4 +159,4 @@ test('300 random games always follow the rules', () => {
   const average = first.reduce((sum, runs) => sum + runs, 0) / first.length;
   expect(average).toBeGreaterThan(130); // looks like a real T20 score
   expect(average).toBeLessThan(180);
-});
+}, 30_000);

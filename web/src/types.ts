@@ -51,3 +51,12 @@ export type LeaderboardRow = {
   correct: number;
   predictions: number;
 };
+
+export type ChatMessage = {
+  id: number;
+  matchId: string;
+  userId: number;
+  name: string;
+  text: string;
+  createdAt: string;
+};

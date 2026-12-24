@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import type { Ball } from '../src/balls.js';
 import { createPool, type Db } from '../src/db.js';
+import type { Moderate } from '../src/moderation.js';
 import { createHub } from '../src/hub.js';
 
 // Makes a new empty database for one test file and deletes it at the end, so
@@ -33,8 +34,14 @@ type Options = { method?: string; body?: unknown; token?: string };
 
 // Starts the app on a free port. Use one app for tests that depend on memory,
 // such as the login limit.
-export async function startApp(db: Db) {
-  const server = createApp({ db: db as pg.Pool, jwtSecret: testSecret }).listen(0);
+// "moderate" is a pretend AI here, so tests are fast and need no key.
+export async function startApp(db: Db, moderate: Moderate = async () => ({ allowed: true, by: 'ai' })) {
+  const server = createApp({
+    db: db as pg.Pool,
+    jwtSecret: testSecret,
+    moderate,
+    onChatMessage: (message) => hub.broadcast(message.matchId, { type: 'chat', message }),
+  }).listen(0);
   await new Promise((done) => server.once('listening', done));
   const { port } = server.address() as AddressInfo;
   const hub = createHub(server, db);

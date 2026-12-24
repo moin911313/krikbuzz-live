@@ -16,6 +16,8 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32),
   ADMIN_EMAIL: z.email().toLowerCase(),
   ADMIN_PASSWORD: z.string().min(8),
+  // Optional: without it the app works, but with simple rules instead of AI.
+  GEMINI_API_KEY: z.string().trim().transform((key) => key || undefined).optional(),
 });
 
 // If a setting is missing, stop now with a clear message instead of failing later.
@@ -31,4 +33,5 @@ export const config = {
   jwtSecret: result.data.JWT_SECRET,
   adminEmail: result.data.ADMIN_EMAIL,
   adminPassword: result.data.ADMIN_PASSWORD,
+  geminiApiKey: result.data.GEMINI_API_KEY,
 };

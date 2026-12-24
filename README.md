@@ -41,7 +41,7 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Realtime WebSocket with replay of missed balls | Done |
 | Match page with live score (basic design) | Done |
 | Predictions and leaderboard | Done |
-| Fan chat | Not started |
+| Fan chat with AI moderation | Done |
 | AI commentary and Ask the match | Not started |
 
 ## AI usage log
@@ -54,3 +54,4 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | 24 Dec 2026 | Claude Code | WebSocket hub, replay of missed balls, load test |
 | 24 Dec 2026 | Claude Code | Match page, reconnecting client, login form |
 | 24 Dec 2026 | Claude Code | Predictions: locking, scoring, live leaderboard |
+| 24 Dec 2026 | Claude Code | Fan chat, message limit, moderation with Gemini Decision 2 |

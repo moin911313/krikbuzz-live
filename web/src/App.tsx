@@ -1,17 +1,29 @@
+import { useEffect } from 'react';
 import { AccountPanel } from './AccountPanel';
 import { BallFeed } from './BallFeed';
 import { ballText } from './ballText';
+import { ChatPanel } from './ChatPanel';
 import { Leaderboard } from './Leaderboard';
 import { PredictionPanel } from './PredictionPanel';
 import { Scoreboard } from './Scoreboard';
 import { useAccount } from './useAccount';
+import { useChat } from './useChat';
 import { useMatch } from './useMatch';
 import { usePredictions } from './usePredictions';
 
 export function App() {
   const account = useAccount();
-  const { match, balls, leaderboard, status, retry } = useMatch('demo');
+  const chat = useChat('demo', account.token);
+  // Balls, points and chat all come through one WebSocket, opened here.
+  const { match, balls, leaderboard, status, retry } = useMatch('demo', chat.receive);
   const { mine, predict } = usePredictions('demo', account.token, leaderboard);
+  // At the start and after every lost connection, load the last messages. Chat
+  // has no replay like the balls have.
+  const { load } = chat;
+  useEffect(() => {
+    if (status === 'live') load();
+  }, [status, load]);
+
   const newest = balls[0];
   // Reading every ball aloud would be too much, so a screen reader hears only
   // wickets and the end of an over, innings or game.
@@ -56,6 +68,7 @@ export function App() {
             predict={predict}
           />
           <Leaderboard rows={leaderboard} userId={account.user?.id} />
+          <ChatPanel messages={chat.messages} user={account.user} send={chat.send} />
           <BallFeed balls={balls} />
         </>
       )}

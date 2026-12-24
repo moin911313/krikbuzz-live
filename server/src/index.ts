@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { createPool } from './db.js';
 import { createHub } from './hub.js';
 import { migrate } from './migrate.js';
+import { createModerator } from './moderation.js';
 import { getLeaderboard } from './predictions.js';
 import { startSimulator } from './simulator.js';
 
@@ -23,7 +24,15 @@ try {
 
 // We make the HTTP server ourselves (instead of app.listen) because the
 // WebSocket hub shares this same server and port.
-const server = createServer(createApp({ db: pool, jwtSecret: config.jwtSecret }));
+const server = createServer(
+  createApp({
+    db: pool,
+    jwtSecret: config.jwtSecret,
+    moderate: createModerator(config.geminiApiKey),
+    onChatMessage: (message) => hub.broadcast(message.matchId, { type: 'chat', message }),
+  }),
+);
+if (!config.geminiApiKey) console.log('GEMINI_API_KEY is not set: chat uses only the word list.');
 
 server.listen(config.port, () => {
   console.log(`Server is running on http://localhost:${config.port}`);

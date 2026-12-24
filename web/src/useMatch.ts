@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { connectToMatch } from './connectToMatch';
-import type { Ball, LeaderboardRow, Match } from './types';
+import type { Ball, ChatMessage, LeaderboardRow, Match } from './types';
 
 export type MatchStatus = 'loading' | 'live' | 'reconnecting' | 'notFound' | 'error';
 
@@ -9,7 +9,8 @@ const BALLS_ON_OPEN = 30;
 const BALLS_TO_KEEP = 200; // so a page left open all day stays fast
 
 // Loads the match, then keeps its balls up to date. Newest ball first.
-export function useMatch(matchId: string) {
+// "onChat" must stay the same function, or we would connect again.
+export function useMatch(matchId: string, onChat: (message: ChatMessage) => void) {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[] | null>(null);
@@ -31,6 +32,7 @@ export function useMatch(matchId: string) {
         stop = connectToMatch(matchId, Math.max(0, found.lastSeq - BALLS_ON_OPEN), {
           onStatus: setStatus,
           onLeaderboard: setLeaderboard,
+          onChat,
           onBall: (ball) => setBalls((old) => [ball, ...old].slice(0, BALLS_TO_KEEP)),
         });
       })
@@ -49,7 +51,7 @@ export function useMatch(matchId: string) {
       gone = true;
       stop();
     };
-  }, [matchId, attempt]);
+  }, [matchId, attempt, onChat]);
 
   return { match, balls, leaderboard, status, retry: () => setAttempt((count) => count + 1) };
 }

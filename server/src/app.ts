@@ -1,11 +1,21 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createAuth } from './auth.js';
+import { chatRoutes, type ChatMessage } from './chat.js';
 import type pg from 'pg';
 import { matchRoutes } from './matches.js';
+import type { Moderate } from './moderation.js';
 import { predictionRoutes } from './predictions.js';
 
-// The app receives the database from outside, so tests can pass their own.
-export function createApp({ db, jwtSecret }: { db: pg.Pool; jwtSecret: string }) {
+type Options = {
+  db: pg.Pool;
+  jwtSecret: string;
+  moderate: Moderate;
+  onChatMessage: (message: ChatMessage) => void;
+};
+
+// The app receives everything it needs from outside, so tests can pass their
+// own database and a pretend AI.
+export function createApp({ db, jwtSecret, moderate, onChatMessage }: Options) {
   const app = express();
   const auth = createAuth(db, jwtSecret);
   app.disable('x-powered-by');
@@ -27,6 +37,10 @@ export function createApp({ db, jwtSecret }: { db: pg.Pool; jwtSecret: string })
   app.use('/api/auth', auth.routes);
   app.use('/api/matches', matchRoutes(db, auth.requireAdmin));
   app.use('/api/matches', predictionRoutes(db, auth.requireUser));
+  app.use(
+    '/api/matches',
+    chatRoutes({ db, requireUser: auth.requireUser, moderate, onMessage: onChatMessage }),
+  );
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
