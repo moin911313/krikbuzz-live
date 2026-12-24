@@ -13,6 +13,9 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   API_PORT: z.coerce.number().int().positive().optional(),
   DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(32),
+  ADMIN_EMAIL: z.email().toLowerCase(),
+  ADMIN_PASSWORD: z.string().min(8),
 });
 
 // If a setting is missing, stop now with a clear message instead of failing later.
@@ -25,4 +28,7 @@ if (!result.success) {
 export const config = {
   port: result.data.API_PORT ?? result.data.PORT,
   databaseUrl: result.data.DATABASE_URL,
+  jwtSecret: result.data.JWT_SECRET,
+  adminEmail: result.data.ADMIN_EMAIL,
+  adminPassword: result.data.ADMIN_PASSWORD,
 };

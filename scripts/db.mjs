@@ -6,7 +6,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,14 +21,22 @@ function fail(message) {
   process.exit(1);
 }
 
-// First run: write a .env file with a random password.
-if (!existsSync(envFile)) {
-  const password = randomBytes(18).toString('hex');
-  writeFileSync(
-    envFile,
-    `API_PORT=4000\nDATABASE_URL=postgres://krik:${password}@127.0.0.1:5433/krikbuzz\n`,
-  );
-  console.log('Created .env with a random database password.');
+// Write random secrets into .env. Lines that are already there are never changed.
+const secret = () => randomBytes(18).toString('hex');
+const settings = {
+  API_PORT: '4000',
+  DATABASE_URL: `postgres://krik:${secret()}@127.0.0.1:5433/krikbuzz`,
+  JWT_SECRET: secret() + secret(),
+  ADMIN_EMAIL: 'admin@krikbuzz.test',
+  ADMIN_PASSWORD: secret(),
+};
+let env = existsSync(envFile) ? readFileSync(envFile, 'utf8') : '';
+const missing = Object.keys(settings).filter((name) => !new RegExp(`^${name}=`, 'm').test(env));
+if (missing.length > 0) {
+  if (env && !env.endsWith('\n')) env += '\n';
+  env += missing.map((name) => `${name}=${settings[name]}\n`).join('');
+  writeFileSync(envFile, env);
+  console.log(`Added to .env: ${missing.join(', ')}`);
 }
 process.loadEnvFile(envFile);
 

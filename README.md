@@ -24,13 +24,18 @@ To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABAS
 | `npm run typecheck` | Checks the types |
 | `npm run db:stop` | Stops the project database and keeps its data |
 
+## Logins
+
+Anyone can sign up, and every new account is a fan. The server creates one admin when it starts,
+using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
+
 ## Feature status
 
 | Feature | Status |
 |---|---|
 | Project setup and health check | Done |
 | Database tables and demo match | Done |
-| Login and roles | Not started |
+| Login and roles | Done (API) |
 | Live feed and simulator | Not started |
 | Realtime WebSocket | Not started |
 | Predictions and leaderboard | Not started |
@@ -42,3 +47,4 @@ To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABAS
 | Date | Tool | Used for |
 |---|---|---|
 | 23 Dec 2026 | Claude Code | Planning, project setup, health check, database tables and their tests |
+| 24 Dec 2026 | Claude Code | Sign-up, login, roles, login limit and their tests |

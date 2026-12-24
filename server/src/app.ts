@@ -1,11 +1,16 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { createAuth } from './auth.js';
 import type { Db } from './db.js';
 import { matchRoutes } from './matches.js';
 
 // The app receives the database from outside, so tests can pass their own.
-export function createApp({ db }: { db: Db }) {
+export function createApp({ db, jwtSecret }: { db: Db; jwtSecret: string }) {
   const app = express();
+  const auth = createAuth(db, jwtSecret);
   app.disable('x-powered-by');
+  // The live host puts one proxy in front of us. This gives us the fan's real
+  // address in req.ip instead of the proxy's.
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '20kb' }));
 
   // "ok" means the server is up AND it can reach the database.
@@ -18,7 +23,8 @@ export function createApp({ db }: { db: Db }) {
     }
   });
 
-  app.use('/api/matches', matchRoutes(db));
+  app.use('/api/auth', auth.routes);
+  app.use('/api/matches', matchRoutes(db, auth.requireAdmin));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

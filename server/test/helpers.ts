@@ -25,15 +25,37 @@ export async function createTestDatabase() {
   return { pool, remove };
 }
 
-// Starts the app on a free port, makes one GET request, and stops the app.
+export const testSecret = 'a-secret-only-for-tests-0123456789abcdef';
+
+type Options = { method?: string; body?: unknown; token?: string };
+
+// Starts the app on a free port. Use one app for tests that depend on memory,
+// such as the login limit.
+export async function startApp(db: Db) {
+  const server = createApp({ db, jwtSecret: testSecret }).listen(0);
+  await new Promise((done) => server.once('listening', done));
+  const { port } = server.address() as AddressInfo;
+
+  const call = async (path: string, { method, body, token }: Options = {}) => {
+    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+      method: method ?? (body === undefined ? 'GET' : 'POST'),
+      headers: {
+        ...(body !== undefined && { 'content-type': 'application/json' }),
+        ...(token && { authorization: `Bearer ${token}` }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: response.status, body: (await response.json()) as any };
+  };
+  return { call, stop: () => server.close() };
+}
+
+// For tests that need only one GET request.
 export async function get(db: Db, path: string) {
-  const server = createApp({ db }).listen(0);
+  const app = await startApp(db);
   try {
-    await new Promise((done) => server.once('listening', done));
-    const { port } = server.address() as AddressInfo;
-    const response = await fetch(`http://127.0.0.1:${port}${path}`);
-    return { status: response.status, body: await response.json() };
+    return await app.call(path);
   } finally {
-    server.close();
+    app.stop();
   }
 }
