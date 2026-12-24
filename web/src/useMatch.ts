@@ -33,6 +33,14 @@ export function useMatch(matchId: string, onChat: (message: ChatMessage) => void
           onStatus: setStatus,
           onLeaderboard: setLeaderboard,
           onChat,
+          // A better line for balls we already show.
+          onCommentary: (lines) =>
+            setBalls((old) =>
+              old.map((ball) => {
+                const line = lines.find((one) => one.seq === ball.seq);
+                return line ? { ...ball, commentary: line.text } : ball;
+              }),
+            ),
           onBall: (ball) => setBalls((old) => [ball, ...old].slice(0, BALLS_TO_KEEP)),
         });
       })

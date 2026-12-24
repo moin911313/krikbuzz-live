@@ -30,6 +30,8 @@ export type Ball = {
   commentary: string | null;
 };
 
+export type CommentaryLine = { seq: number; text: string };
+
 export type User = { id: number; email: string; name: string; role: 'fan' | 'admin' };
 
 export type Bucket = '0-5' | '6-10' | '11+';

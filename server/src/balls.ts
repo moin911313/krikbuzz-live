@@ -1,5 +1,6 @@
 import { formatOvers, runRate, type Delivery } from './cricket.js';
 import type { Db } from './db.js';
+import { simpleLine } from './simpleLine.js';
 
 // One ball as fans receive it, from the API and from the WebSocket.
 export type Ball = {
@@ -23,7 +24,7 @@ export type Ball = {
   score: { runs: number; wickets: number; overs: string; runRate: number; target: number | null };
   ended: Delivery['ended'];
   result: string | null;
-  commentary: string | null;
+  commentary: string | null; // a simple line first, then one from AI
   createdAt: string;
 };
 
@@ -65,13 +66,16 @@ export async function saveBall(db: Db, matchId: string, seq: number, d: Delivery
     `insert into balls (
        match_id, seq, game_no, innings, batting_team, over_no, ball_no,
        batter, non_striker, bowler, runs_bat, extras, extra_type, wicket_type, player_out,
-       total_runs, total_wickets, total_legal_balls, target, ended, result)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+       total_runs, total_wickets, total_legal_balls, target, ended, result,
+       commentary, commentary_by)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21,
+             $22, 'template')
      returning *`,
     [
       matchId, seq, d.gameNo, d.innings, d.battingTeam, d.over, d.ball,
       d.batter, d.nonStriker, d.bowler, d.runsBat, d.extras, d.extraType, d.wicketType, d.playerOut,
       d.totalRuns, d.totalWickets, d.totalLegalBalls, d.target, d.ended, d.result,
+      simpleLine(d),
     ],
   );
   return toBall(rows[0]);

@@ -13,6 +13,11 @@ const squads: Record<string, string[]> = {
   ],
 };
 
+// Every word that is part of a player's or a team's name. The commentary check uses it.
+export const everyName = new Set(
+  Object.entries(squads).flatMap(([team, players]) => [team, ...players.flatMap((name) => name.split(' '))]),
+);
+
 export function getTeam(name: string): Team {
   const players = squads[name] ?? Array.from({ length: 11 }, (_, i) => `${name} player ${i + 1}`);
   return { name, players };

@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import { deleteOldMessages } from '../src/chat.js';
 import { migrate } from '../src/migrate.js';
 import { createModerator, hasBadWord } from '../src/moderation.js';
 import { createTestDatabase, startApp } from './helpers.js';
@@ -62,6 +63,23 @@ describe('chat', () => {
     expect(results.filter((result) => result.status === 429)).toHaveLength(3);
     expect(checked).toHaveLength(5);
     expect((await other('hello')).status).toBe(201); // the limit is per fan
+  });
+
+  test('old messages are deleted, and other matches are left alone', async () => {
+    const { pool } = database;
+    await newFan('keeper');
+    await pool.query(`insert into matches (id, title, team_a, team_b, overs_per_innings) values ('m2', 'm2', 'A', 'B', 20)`);
+    for (const match of ['demo', 'm2']) {
+      await pool.query(
+        `insert into chat_messages (match_id, user_id, text)
+         select $1, (select max(id) from users), 'old ' || n from generate_series(1, 20) n`, [match]);
+    }
+    await deleteOldMessages(pool, 'demo', 5);
+    const left = await pool.query('select match_id, count(*)::int as n from chat_messages group by 1 order by 1');
+    expect(left.rows).toEqual([{ match_id: 'demo', n: 5 }, { match_id: 'm2', n: 20 }]);
+    expect((await history()).at(-1).text).toBe('old 20'); // the newest are kept
+    await deleteOldMessages(pool, 'demo', 5); // fewer than the limit: nothing to do
+    expect(await history()).toHaveLength(5);
   });
 
   test('wrong input, unknown match and visitors are refused', async () => {

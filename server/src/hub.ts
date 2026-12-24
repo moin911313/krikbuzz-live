@@ -76,6 +76,8 @@ export function createHub(server: Server, db: Db) {
     for (const fan of rooms.get(matchId) ?? []) fan.socket.send(text);
   }
 
+  const isWatched = (matchId: string) => rooms.has(matchId);
+
   async function join(socket: WebSocket, request: IncomingMessage) {
     const query = new URL(request.url ?? '', 'http://localhost').searchParams;
     const matchId = query.get('matchId');
@@ -146,5 +148,5 @@ export function createHub(server: Server, db: Db) {
     for (const socket of sockets.clients) socket.close(1001, 'Server is restarting');
   }
 
-  return { publish, broadcast, close };
+  return { publish, broadcast, isWatched, close };
 }

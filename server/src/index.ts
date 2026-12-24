@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { createAdmin } from './auth.js';
+import { createCommentator, createGemini } from './commentary.js';
 import { config } from './config.js';
 import { createPool } from './db.js';
 import { createHub } from './hub.js';
@@ -32,15 +33,24 @@ const server = createServer(
     onChatMessage: (message) => hub.broadcast(message.matchId, { type: 'chat', message }),
   }),
 );
-if (!config.geminiApiKey) console.log('GEMINI_API_KEY is not set: chat uses only the word list.');
+if (!config.geminiApiKey) console.log('GEMINI_API_KEY is not set: no AI commentary, and chat uses only the word list.');
 
 server.listen(config.port, () => {
   console.log(`Server is running on http://localhost:${config.port}`);
 });
 
 const hub = createHub(server, pool);
+const commentator =
+  config.geminiApiKey &&
+  createCommentator({
+    db: pool,
+    askAi: createGemini(config.geminiApiKey),
+    isWatched: hub.isWatched,
+    onLines: (matchId, lines) => hub.broadcast(matchId, { type: 'commentary', lines }),
+  });
 const stopSimulator = startSimulator(pool, (ball) => {
   hub.publish(ball);
+  if (commentator) void commentator.add(ball); // not awaited: the next ball never waits for AI
   // An over is finished, so the points changed. We read the table once and send
   // it to everybody, instead of every fan asking for it.
   if (ball.ended) {

@@ -98,7 +98,7 @@ test('GET balls gives exactly the balls after "since", in order, with the score'
     over: 2, ball: 2, batter: 'Arjun Mehra', nonStriker: 'Rohan Kapse', bowler: expect.any(String),
     runs: 1, runsBat: 1, extras: 0, extraType: null, wicket: null,
     score: { runs: 8, wickets: 0, overs: '1.2', runRate: 6, target: null },
-    ended: null, result: null, commentary: null, createdAt: expect.any(String),
+    ended: null, result: null, commentary: expect.any(String), createdAt: expect.any(String),
   });
 });
 

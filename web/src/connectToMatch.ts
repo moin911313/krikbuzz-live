@@ -1,9 +1,10 @@
-import type { Ball, ChatMessage, LeaderboardRow } from './types';
+import type { Ball, ChatMessage, CommentaryLine, LeaderboardRow } from './types';
 
 type Handlers = {
   onBall: (ball: Ball) => void;
   onLeaderboard: (rows: LeaderboardRow[]) => void;
   onChat: (message: ChatMessage) => void;
+  onCommentary: (lines: CommentaryLine[]) => void;
   onStatus: (status: 'live' | 'reconnecting' | 'notFound') => void;
 };
 
@@ -13,7 +14,7 @@ const SILENCE_MS = 10_000;
 
 // Keeps a WebSocket open for as long as the page needs it. After a lost
 // connection it connects again and asks for everything after the last ball.
-export function connectToMatch(matchId: string, since: number, { onBall, onLeaderboard, onChat, onStatus }: Handlers) {
+export function connectToMatch(matchId: string, since: number, { onBall, onLeaderboard, onChat, onCommentary, onStatus }: Handlers) {
   let lastSeq = since;
   let failures = 0;
   let stopped = false;
@@ -34,6 +35,7 @@ export function connectToMatch(matchId: string, since: number, { onBall, onLeade
       watchForSilence(current);
       const message = JSON.parse(data);
       if (message.type === 'leaderboard') return onLeaderboard(message.leaderboard);
+      if (message.type === 'commentary') return onCommentary(message.lines);
       if (message.type === 'chat') return onChat(message.message);
       if (message.type !== 'ball' || message.seq <= lastSeq) return;
       lastSeq = message.seq;

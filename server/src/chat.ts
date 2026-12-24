@@ -16,6 +16,7 @@ export type ChatMessage = {
 };
 
 const LAST_MESSAGES = 50;
+const MESSAGES_TO_KEEP = 1000; // per match, so the table cannot grow forever
 
 const input = z.object({
   text: z
@@ -31,6 +32,15 @@ type Options = {
   moderate: Moderate;
   onMessage: (message: ChatMessage) => void;
 };
+
+export async function deleteOldMessages(db: Db, matchId: string, keep = MESSAGES_TO_KEEP) {
+  await db.query(
+    `delete from chat_messages
+     where match_id = $1 and id <= (
+       select id from chat_messages where match_id = $1 order by id desc offset $2 limit 1)`,
+    [matchId, keep],
+  );
+}
 
 export function chatRoutes({ db, requireUser, moderate, onMessage }: Options): Router {
   const router = Router();
@@ -76,6 +86,10 @@ export function chatRoutes({ db, requireUser, moderate, onMessage }: Options): R
     const message = { ...rows[0]!, matchId, userId: user.id, name: user.name, text: body.data.text };
     onMessage(message);
     res.status(201).json({ message });
+    // The fan already has the answer, so cleaning up never makes them wait.
+    await deleteOldMessages(db, matchId).catch((error) =>
+      console.error('Could not delete old chat messages:', error.message),
+    );
   });
 
   return router;
