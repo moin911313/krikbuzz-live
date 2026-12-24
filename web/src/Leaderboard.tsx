@@ -2,7 +2,7 @@ import type { LeaderboardRow } from './types';
 
 export function Leaderboard({ rows, userId }: { rows: LeaderboardRow[] | null; userId?: number }) {
   return (
-    <section className="card" aria-labelledby="board-title">
+    <section aria-labelledby="board-title">
       <h2 id="board-title">Leaderboard</h2>
       {!rows && <p>Loading...</p>}
       {rows?.length === 0 && <p>No points yet. Predict an over and be the first.</p>}

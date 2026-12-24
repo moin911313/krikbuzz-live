@@ -5,10 +5,11 @@ import { useStickToBottom } from './useChat';
 type Props = {
   messages: ChatMessage[] | null;
   user: User | null;
+  onLogIn: () => void;
   send: (text: string) => Promise<void>;
 };
 
-export function ChatPanel({ messages, user, send }: Props) {
+export function ChatPanel({ messages, user, onLogIn, send }: Props) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,23 +31,25 @@ export function ChatPanel({ messages, user, send }: Props) {
   }
 
   return (
-    <section className="card" aria-labelledby="chat-title">
+    <section aria-labelledby="chat-title">
       <h2 id="chat-title">Fan chat</h2>
       {!messages && <p>Loading...</p>}
       {messages?.length === 0 && <p>No messages yet. Say something about the match.</p>}
       {messages && messages.length > 0 && (
         // tabIndex lets keyboard users scroll the list. "log" makes screen
         // readers read new messages when they are not busy.
-        <ul className="chat" role="log" aria-label="Messages" tabIndex={0} {...stick}>
-          {messages.map((message) => (
-            <li key={message.id}>
-              <b>{message.userId === user?.id ? 'You' : message.name}</b> {message.text}
-            </li>
-          ))}
-        </ul>
+        <div className="chat" role="log" aria-label="Messages" tabIndex={0} {...stick}>
+          <ul>
+            {messages.map((message) => (
+              <li key={message.id}>
+                <b>{message.userId === user?.id ? 'You' : message.name}</b> {message.text}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {user ? (
-        <form className="chat-form" onSubmit={submit}>
+        <form className="line-form" onSubmit={submit}>
           <input
             aria-label="Your message"
             placeholder="Your message"
@@ -55,12 +58,12 @@ export function ChatPanel({ messages, user, send }: Props) {
             autoComplete="off"
             onChange={(event) => setText(event.target.value)}
           />
-          <button type="submit" className="main" disabled={busy || !text.trim()}>
+          <button type="submit" className="main" aria-disabled={busy || !text.trim()}>
             {busy ? 'Sending' : 'Send'}
           </button>
         </form>
       ) : (
-        <p className="hint">Log in to chat.</p>
+        <button type="button" className="main" onClick={onLogIn}>Log in to chat</button>
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </section>

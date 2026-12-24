@@ -8,11 +8,12 @@ type Props = {
   match: Match;
   ball: Ball;
   loggedIn: boolean;
+  onLogIn: () => void;
   mine: Prediction[];
   predict: (innings: number, over: number, bucket: Bucket) => Promise<void>;
 };
 
-export function PredictionPanel({ match, ball, loggedIn, mine, predict }: Props) {
+export function PredictionPanel({ match, ball, loggedIn, onLogIn, mine, predict }: Props) {
   const [problem, setProblem] = useState({ over: '', text: '' });
   const [busy, setBusy] = useState(false);
   const open = nextOver(ball, match.oversPerInnings);
@@ -21,8 +22,10 @@ export function PredictionPanel({ match, ball, loggedIn, mine, predict }: Props)
     open &&
     mine.find((one) => one.gameNo === open.gameNo && one.innings === open.innings && one.over === open.over);
 
+  const canChoose = loggedIn && !busy && !guess;
+
   async function choose(bucket: Bucket) {
-    if (!open) return;
+    if (!open || !canChoose) return;
     setBusy(true);
     setProblem({ over: '', text: '' });
     try {
@@ -43,7 +46,7 @@ export function PredictionPanel({ match, ball, loggedIn, mine, predict }: Props)
   }
 
   return (
-    <section className="card" aria-labelledby="predict-title">
+    <section aria-labelledby="predict-title">
       <h2 id="predict-title">Predict the next over</h2>
       {!open && <p>This is the last over. Predictions open again with the next game.</p>}
       {open && (
@@ -57,22 +60,23 @@ export function PredictionPanel({ match, ball, loggedIn, mine, predict }: Props)
               <button
                 key={bucket}
                 type="button"
-                className={guess?.bucket === bucket ? 'main' : ''}
+                className={guess?.bucket === bucket ? 'chosen' : ''}
                 aria-pressed={guess?.bucket === bucket}
-                disabled={!loggedIn || busy || Boolean(guess)}
+                // Not "disabled": the browser would throw the keyboard back to the
+                // top of the page right after the guess.
+                aria-disabled={!canChoose}
                 onClick={() => choose(bucket)}
               >
-                {bucket}
+                {bucket}<small> runs</small>
               </button>
             ))}
           </div>
           <p className="hint" role="status">
-            {!loggedIn
-              ? 'Log in to predict.'
-              : guess
+            {guess
                 ? `Your guess is ${guess.bucket}. Good luck!`
                 : 'Right guess 10 points, one group away 3 points.'}
           </p>
+          {!loggedIn && <button type="button" className="main" onClick={onLogIn}>Log in to predict</button>}
           {problem.text && problem.over === overKey && (
             <p className="error" role="alert">{problem.text}</p>
           )}

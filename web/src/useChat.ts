@@ -39,7 +39,7 @@ export function useChat(matchId: string, token: string | null) {
 // Keeps a list scrolled to the newest message, unless the fan scrolled up to
 // read older ones.
 export function useStickToBottom(content: unknown) {
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   useEffect(() => {
     if (atBottom.current && list.current) list.current.scrollTop = list.current.scrollHeight;

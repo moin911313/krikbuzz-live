@@ -33,14 +33,14 @@ export function AskPanel({ matchId }: { matchId: string }) {
   }
 
   return (
-    <section className="card" aria-labelledby="ask-title">
+    <section aria-labelledby="ask-title">
       <h2 id="ask-title">Ask the match</h2>
       <div className="examples">
         {examples.map((example) => (
-          <button type="button" key={example} disabled={busy} onClick={() => void ask(example)}>{example}</button>
+          <button type="button" key={example} aria-disabled={busy} onClick={() => void ask(example)}>{example}</button>
         ))}
       </div>
-      <form className="chat-form" onSubmit={submit}>
+      <form className="line-form" onSubmit={submit}>
         <input
           aria-label="Your question"
           placeholder="Ask about this match"
@@ -49,7 +49,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
           autoComplete="off"
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className="main" disabled={busy || !text.trim()}>Ask</button>
+        <button type="submit" className="main" aria-disabled={busy || !text.trim()}>Ask</button>
       </form>
       {/* Always on the page, so a screen reader notices when the answer arrives. */}
       <div aria-live="polite">
@@ -57,7 +57,7 @@ export function AskPanel({ matchId }: { matchId: string }) {
         {result && (
           <div className="answer">
             <p className="hint">{result.question}</p>
-            <p>{result.answer}</p>
+            <p className="reply">{result.answer}</p>
           </div>
         )}
       </div>
