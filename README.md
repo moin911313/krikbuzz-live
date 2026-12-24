@@ -43,7 +43,7 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Predictions and leaderboard | Done |
 | Fan chat with AI moderation | Done |
 | AI commentary, checked against the ball data | Done |
-| Ask the match | Not started |
+| Ask the match, with checked numbers | Done |
 
 ## AI usage log
 
@@ -57,3 +57,4 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | 24 Dec 2026 | Claude Code | Predictions: locking, scoring, live leaderboard |
 | 24 Dec 2026 | Claude Code | Fan chat, message limit, moderation with Gemini Decision 2 |
 | 24 Dec 2026 | Claude Code | AI commentary with Gemini Flash-Lite, a check for invented facts, chat cleanup |
+| 24 Dec 2026 | Claude Code | Ask the match: facts counted from the balls, checked AI answers |

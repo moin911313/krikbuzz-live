@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
+import { createGeminiAsk } from './ask.js';
 import { createAdmin } from './auth.js';
 import { createCommentator, createGemini } from './commentary.js';
 import { config } from './config.js';
@@ -30,10 +31,11 @@ const server = createServer(
     db: pool,
     jwtSecret: config.jwtSecret,
     moderate: createModerator(config.geminiApiKey),
+    askAi: config.geminiApiKey ? createGeminiAsk(config.geminiApiKey) : null,
     onChatMessage: (message) => hub.broadcast(message.matchId, { type: 'chat', message }),
   }),
 );
-if (!config.geminiApiKey) console.log('GEMINI_API_KEY is not set: no AI commentary, and chat uses only the word list.');
+if (!config.geminiApiKey) console.log('GEMINI_API_KEY is not set: no AI commentary, simple answers, and chat uses only the word list.');
 
 server.listen(config.port, () => {
   console.log(`Server is running on http://localhost:${config.port}`);

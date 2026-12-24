@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AccountPanel } from './AccountPanel';
+import { AskPanel } from './AskPanel';
 import { BallFeed } from './BallFeed';
 import { ballText } from './ballText';
 import { ChatPanel } from './ChatPanel';
@@ -68,6 +69,7 @@ export function App() {
             predict={predict}
           />
           <Leaderboard rows={leaderboard} userId={account.user?.id} />
+          <AskPanel matchId="demo" />
           <ChatPanel messages={chat.messages} user={account.user} send={chat.send} />
           <BallFeed balls={balls} />
         </>

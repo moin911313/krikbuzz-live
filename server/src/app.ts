@@ -1,4 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { askRoutes, type AskAboutFacts } from './ask.js';
 import { createAuth } from './auth.js';
 import { chatRoutes, type ChatMessage } from './chat.js';
 import type pg from 'pg';
@@ -10,12 +11,13 @@ type Options = {
   db: pg.Pool;
   jwtSecret: string;
   moderate: Moderate;
+  askAi: AskAboutFacts | null; // null: answer the common questions without AI
   onChatMessage: (message: ChatMessage) => void;
 };
 
 // The app receives everything it needs from outside, so tests can pass their
 // own database and a pretend AI.
-export function createApp({ db, jwtSecret, moderate, onChatMessage }: Options) {
+export function createApp({ db, jwtSecret, moderate, askAi, onChatMessage }: Options) {
   const app = express();
   const auth = createAuth(db, jwtSecret);
   app.disable('x-powered-by');
@@ -41,6 +43,8 @@ export function createApp({ db, jwtSecret, moderate, onChatMessage }: Options) {
     '/api/matches',
     chatRoutes({ db, requireUser: auth.requireUser, moderate, onMessage: onChatMessage }),
   );
+
+  app.use('/api/matches', askRoutes(db, askAi));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

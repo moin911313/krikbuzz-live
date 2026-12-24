@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import pg from 'pg';
+import type { AskAboutFacts } from '../src/ask.js';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import type { Ball } from '../src/balls.js';
@@ -35,11 +36,16 @@ type Options = { method?: string; body?: unknown; token?: string };
 // Starts the app on a free port. Use one app for tests that depend on memory,
 // such as the login limit.
 // "moderate" is a pretend AI here, so tests are fast and need no key.
-export async function startApp(db: Db, moderate: Moderate = async () => ({ allowed: true, by: 'ai' })) {
+export async function startApp(
+  db: Db,
+  moderate: Moderate = async () => ({ allowed: true, by: 'ai' }),
+  askAi: AskAboutFacts | null = null,
+) {
   const server = createApp({
     db: db as pg.Pool,
     jwtSecret: testSecret,
     moderate,
+    askAi,
     onChatMessage: (message) => hub.broadcast(message.matchId, { type: 'chat', message }),
   }).listen(0);
   await new Promise((done) => server.once('listening', done));

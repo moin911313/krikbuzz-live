@@ -1,6 +1,7 @@
 import type { Ball } from './balls.js';
 import { problemWith } from './commentaryCheck.js';
 import type { Db } from './db.js';
+import { askGemini, createFallback } from './gemini.js';
 
 // AI commentary. The ball is already saved and sent with a simple line before
 // this file does anything, so the score never waits for AI.
@@ -15,12 +16,9 @@ export type Line = { seq: number; text: string };
 export type AskAi = (model: string, balls: Ball[]) => Promise<Line[]>;
 
 const BALLS_PER_CALL = 3;
-const REST_MS = 60_000; // after "over the limit", leave that model alone
 const AI_TIMEOUT_MS = 8000;
 // The second one is used when the first fails. Each has its own free limit.
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-
-export class OverLimit extends Error {}
 
 // Only what happened on this ball. No score, no over, no statistics: what the AI
 // does not know, it is less likely to write about.
@@ -58,24 +56,9 @@ export function createGemini(apiKey: string): AskAi {
     const facts = balls.map((ball) => ({
       seq: ball.seq, bowler: ball.bowler, batter: ball.batter, result: whatHappened(ball),
     }));
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: rules }] },
-          contents: [{ role: 'user', parts: [{ text: JSON.stringify(facts) }] }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: answerShape },
-        }),
-        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-      },
-    );
-    if (response.status === 429) throw new OverLimit('over the free limit');
-    if (!response.ok) throw new Error(`AI answered ${response.status}`);
-    const data = (await response.json()) as any;
-    const parts: { text?: string }[] = data.candidates?.[0]?.content?.parts ?? [];
-    const lines: unknown = JSON.parse(parts.map((part) => part.text ?? '').join(''));
+    const lines: unknown = await askGemini(apiKey, {
+      model, rules, input: JSON.stringify(facts), shape: answerShape, timeoutMs: AI_TIMEOUT_MS,
+    });
     if (!Array.isArray(lines)) throw new Error('AI did not send a list');
     return lines.filter((line) => Number.isInteger(line?.seq) && typeof line?.text === 'string');
   };
@@ -90,23 +73,10 @@ type Options = {
 
 export function createCommentator({ db, askAi, isWatched, onLines }: Options) {
   const waiting = new Map<string, Ball[]>(); // match id -> balls without an AI line
-  const restUntil = new Map<string, number>(); // model -> when we may use it again
-
-  async function askSomeModel(balls: Ball[]): Promise<Line[]> {
-    for (const model of MODELS) {
-      if (Date.now() < (restUntil.get(model) ?? 0)) continue;
-      try {
-        return await askAi(model, balls);
-      } catch (error) {
-        if (error instanceof OverLimit) restUntil.set(model, Date.now() + REST_MS);
-        console.error(`Commentary from ${model} failed:`, (error as Error).message);
-      }
-    }
-    return [];
-  }
+  const tryModels = createFallback(MODELS);
 
   async function write(matchId: string, balls: Ball[]) {
-    const answers = new Map((await askSomeModel(balls)).map((line) => [line.seq, line.text.trim()]));
+    const answers = new Map(((await tryModels((model) => askAi(model, balls))) ?? []).map((line) => [line.seq, line.text.trim()]));
     const good: Line[] = [];
     for (const ball of balls) {
       const text = answers.get(ball.seq);

@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { ballsAfter, type Ball } from '../src/balls.js';
-import { createCommentator, createGemini, OverLimit, type AskAi, type Line } from '../src/commentary.js';
+import { createCommentator, createGemini, type AskAi, type Line } from '../src/commentary.js';
 import { problemWith } from '../src/commentaryCheck.js';
+import { OverLimit } from '../src/gemini.js';
 import { migrate } from '../src/migrate.js';
 import { simpleLine } from '../src/simpleLine.js';
 import { bowlNextBall } from '../src/simulator.js';
