@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { askRoutes, type AskAboutFacts } from './ask.js';
 import { createAuth } from './auth.js';
@@ -13,17 +14,28 @@ type Options = {
   moderate: Moderate;
   askAi: AskAboutFacts | null; // null: answer the common questions without AI
   onChatMessage: (message: ChatMessage) => void;
+  websiteFolder?: string; // the built website, on the live server
 };
 
 // The app receives everything it needs from outside, so tests can pass their
 // own database and a pretend AI.
-export function createApp({ db, jwtSecret, moderate, askAi, onChatMessage }: Options) {
+export function createApp({ db, jwtSecret, moderate, askAi, onChatMessage, websiteFolder }: Options) {
   const app = express();
   const auth = createAuth(db, jwtSecret);
   app.disable('x-powered-by');
   // The live host puts one proxy in front of us. This gives us the fan's real
   // address in req.ip instead of the proxy's.
   app.set('trust proxy', 1);
+  // Makes big answers about 10 times smaller, such as a long list of balls.
+  app.use(compression());
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff', // never guess a file type
+      'X-Frame-Options': 'DENY', // no other site may show our page inside its own
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    });
+    next();
+  });
   app.use(express.json({ limit: '20kb' }));
 
   // "ok" means the server is up AND it can reach the database.
@@ -49,6 +61,21 @@ export function createApp({ db, jwtSecret, moderate, askAi, onChatMessage }: Opt
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
+
+  // One server for the website and the API, so there is one address and one free
+  // service. File names in /assets change with their content, so phones may keep
+  // them. The page itself is always checked, or fans would keep an old version.
+  if (websiteFolder) {
+    app.use(
+      express.static(websiteFolder, {
+        setHeaders: (res, file) =>
+          res.set(
+            'Cache-Control',
+            /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache',
+          ),
+      }),
+    );
+  }
 
   // Every unexpected error ends here. The fan gets a short message and the
   // details stay in our log. Express needs all four arguments to see this

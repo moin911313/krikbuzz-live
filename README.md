@@ -25,6 +25,16 @@ To use your own Postgres instead, copy `.env.example` to `.env` and set `DATABAS
 | `npm run loadtest` | 50 fans watch together, 10 of them lose network. Add a link to test a live site |
 | `npm run db:stop` | Stops the project database and keeps its data |
 
+## Put it online
+
+One free Render service runs everything. The database is on Supabase.
+
+1. Supabase: make a project in Singapore. Copy the **Session pooler** address and put your password in it.
+2. Render: choose New, then Blueprint, and pick this repository. It reads `render.yaml`.
+3. Render asks for `DATABASE_URL` and `GEMINI_API_KEY`. It makes `JWT_SECRET` and `ADMIN_PASSWORD` itself.
+
+The first start makes all the tables. Optional: put the Supabase certificate in `DATABASE_CA`.
+
 ## Logins
 
 Anyone can sign up, and every new account is a fan. The server creates one admin when it starts,
@@ -39,11 +49,12 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Login and roles | Done |
 | Ball simulator, score and `balls?since=` | Done |
 | Realtime WebSocket with replay of missed balls | Done |
-| Match page with live score (basic design) | Done |
+| Match page: phone first, keyboard and screen reader support | Done |
 | Predictions and leaderboard | Done |
 | Fan chat with AI moderation | Done |
 | AI commentary, checked against the ball data | Done |
 | Ask the match, with checked numbers | Done |
+| Ready for Render and Supabase | Done, not online yet |
 
 ## AI usage log
 
@@ -58,3 +69,5 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | 24 Dec 2026 | Claude Code | Fan chat, message limit, moderation with Gemini Decision 2 |
 | 24 Dec 2026 | Claude Code | AI commentary with Gemini Flash-Lite, a check for invented facts, chat cleanup |
 | 24 Dec 2026 | Claude Code | Ask the match: facts counted from the balls, checked AI answers |
+| 24 Dec 2026 | Claude Code | One server for website and API, Render setup, encrypted database access |
+| 24 Dec 2026 | Claude Code | Page design for phone and desktop, accessibility audit and fixes |

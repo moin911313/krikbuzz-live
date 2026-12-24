@@ -5,7 +5,7 @@
   "type": "module",
   "description": "A real-time cricket match centre with AI",
   "engines": {
-    "node": ">=22"
+    "node": ">=22 <27"
   },
   "workspaces": [
     "server",

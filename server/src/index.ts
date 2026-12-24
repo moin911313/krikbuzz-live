@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { createGeminiAsk } from './ask.js';
 import { createAdmin } from './auth.js';
@@ -11,7 +12,7 @@ import { createModerator } from './moderation.js';
 import { getLeaderboard } from './predictions.js';
 import { startSimulator } from './simulator.js';
 
-const pool = createPool(config.databaseUrl);
+const pool = createPool(config.databaseUrl, config.databaseCa);
 
 // The tables and the admin must be ready before the first fan arrives.
 try {
@@ -32,6 +33,7 @@ const server = createServer(
     jwtSecret: config.jwtSecret,
     moderate: createModerator(config.geminiApiKey),
     askAi: config.geminiApiKey ? createGeminiAsk(config.geminiApiKey) : null,
+    websiteFolder: fileURLToPath(new URL('../../web/dist', import.meta.url)),
     onChatMessage: (message) => hub.broadcast(message.matchId, { type: 'chat', message }),
   }),
 );

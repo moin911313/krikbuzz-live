@@ -1,0 +1,28 @@
+# How Render runs the app: one free web service with the website, the API, the
+# WebSocket and the simulator. The database is on Supabase.
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    region: singapore # the same region as the database
+    # NODE_ENV=production would skip the build tools, so we ask for them.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.test
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      # "sync: false" means: type it in the Render dashboard, never in this file.
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
