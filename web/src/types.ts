@@ -1,0 +1,33 @@
+// The shapes the server sends. They match server/src/balls.ts and auth.ts.
+export type Match = {
+  id: string;
+  title: string;
+  teamA: string;
+  teamB: string;
+  oversPerInnings: number;
+  status: 'upcoming' | 'live' | 'finished';
+  lastSeq: number;
+};
+
+export type Ball = {
+  type: 'ball';
+  seq: number;
+  gameNo: number;
+  innings: number;
+  battingTeam: string;
+  over: number;
+  ball: number;
+  batter: string;
+  nonStriker: string;
+  bowler: string;
+  runs: number;
+  runsBat: number;
+  extraType: 'wide' | 'noball' | 'bye' | 'legbye' | null;
+  wicket: { type: string; playerOut: string } | null;
+  score: { runs: number; wickets: number; overs: string; runRate: number; target: number | null };
+  ended: 'over' | 'innings' | 'game' | null;
+  result: string | null;
+  commentary: string | null;
+};
+
+export type User = { id: number; email: string; name: string; role: 'fan' | 'admin' };

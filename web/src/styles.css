@@ -1,0 +1,45 @@
+/* A plain, readable layout. The real design comes later. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef2ef; color: #14231b; font: 16px/1.45 system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h1, h2, p, dl, dd, ol { margin: 0; }
+h1 { font-size: 1.35rem; }
+h2 { font-size: 1.05rem; margin-bottom: 10px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+
+.card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.account, .row { display: flex; gap: 8px; align-items: center; }
+.match-line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.status { font-weight: 600; white-space: nowrap; }
+.status.live { color: #a81c1c; }
+.status.reconnecting { color: #7a4b00; }
+
+button { min-height: 44px; padding: 8px 14px; border: 1px solid #a9bab0; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+button.main { background: #0b5d3b; border-color: #0b5d3b; color: #fff; }
+button.link { border: 0; padding: 0; text-align: left; text-decoration: underline; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid #1c62c4; outline-offset: 2px; }
+
+.form { width: 100%; display: grid; gap: 12px; margin: 0; }
+.form label { display: grid; gap: 4px; }
+.form input { min-height: 44px; padding: 8px 10px; border: 1px solid #7d9186; border-radius: 8px; font: inherit; }
+.error { color: #a81c1c; }
+
+.team { font-weight: 600; }
+.score { display: flex; align-items: baseline; gap: 12px; }
+.score strong { font-size: 3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.note { margin-bottom: 12px; }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+dt, small { color: #4c6156; font-size: 0.85rem; }
+
+.feed { list-style: none; padding: 0; }
+.ball { display: grid; grid-template-columns: 2.6rem 2.6rem 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #e1e8e4; }
+.ball small { display: block; }
+.position { font-variant-numeric: tabular-nums; }
+.mark { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #e1e8e4; font-weight: 700; font-size: 0.9rem; }
+.mark.boundary { background: #0b5d3b; color: #fff; }
+.mark.wicket { background: #a81c1c; color: #fff; }
+.divider { background: #eef2ef; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-weight: 600; }
+
+/* Only for screen readers */
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
