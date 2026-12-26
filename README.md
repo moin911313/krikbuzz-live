@@ -56,6 +56,7 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Ask the match, with checked numbers | Done |
 | Online on Render and Supabase | Done: https://krikbuzz-live-m7q2.onrender.com |
 | Tests for the required API contract | Done |
+| [ARCHITECTURE.md](ARCHITECTURE.md): diagrams, data model, trade-offs | Done |
 
 ## AI usage log
 
@@ -72,4 +73,4 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | 24 Dec 2026 | Claude Code | Ask the match: facts counted from the balls, checked AI answers |
 | 24 Dec 2026 | Claude Code | One server for website and API, Render setup, encrypted database access |
 | 24 Dec 2026 | Claude Code | Page design for phone and desktop, accessibility audit and fixes |
-| 26 Dec 2026 | Claude Code | Going online, live 50-fan test, contract tests |
+| 26 Dec 2026 | Claude Code | Going online, live 50-fan test, contract tests, ARCHITECTURE.md |
