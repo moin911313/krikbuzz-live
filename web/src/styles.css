@@ -113,6 +113,8 @@ tr.me { background: #e4e9f7; }
 .chat li { padding: 6px 0; overflow-wrap: anywhere; }
 .line-form { display: flex; gap: 8px; }
 .line-form input { flex: 1; min-width: 0; }
+.mic { display: grid; place-items: center; flex: none; width: 44px; padding: 0; }
+.mic[aria-pressed='true'] { background: var(--ball); border-color: var(--ball); color: #fff; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .answer { margin-top: 16px; overflow-wrap: anywhere; }
 .reply { font-size: 1.2rem; line-height: 1.4; }

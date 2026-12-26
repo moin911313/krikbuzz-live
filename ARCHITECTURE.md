@@ -48,6 +48,7 @@ flowchart TB
 | Ask the match and its check | `server/src/facts.ts`, `server/src/ask.ts` |
 | Reconnecting browser client | `web/src/connectToMatch.ts` |
 | Works without internet | `web/public/sw.js`, `web/src/savedMatch.ts` |
+| Voice for Ask the match | `web/src/useVoice.ts` |
 
 ## Life of one ball
 
@@ -182,6 +183,10 @@ single to reach fifty", which nobody had told it. That is why the check exists.
 **The limit of this:** the checks cover numbers, names, runs and wickets. An odd phrase or an opinion
 can still pass.
 
+**Voice** uses the speech recognition and the voice of the browser. A spoken question becomes text and
+goes through the same route and the same checks. Our server never gets sound, but some browsers, such
+as Chrome, send it to their own speech service.
+
 **Moderation** has two steps. A word list blocks known abuse at once. Then the AI gives a probability
 of abuse, and we block from 0.5. If the AI does not answer in 2.5 seconds, the word list decides alone.
 
@@ -220,8 +225,9 @@ the identity of the database only if `DATABASE_CA` is set.
 |---|---|---|---|
 | Ireland | 1,033 ms | 1,437 ms | Failed |
 | Singapore, beside the server | 340 ms | 614 ms | Passed |
+| Singapore, second run | 393 ms | 422 ms | Passed |
 
-All balls arrived in order in both runs. One ball needs several questions to the database, so the
+All balls arrived in order in every run. One ball needs several questions to the database, so the
 distance between server and database counted several times.
 
 ## What breaks first at 100,000 fans
