@@ -12,12 +12,18 @@ export function useAccount() {
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) return;
-    api<{ user: User }>('/auth/me', { token })
-      .then(({ user }) => setSession((now) => now ?? { token, user }))
-      .catch((error: ApiError) => {
-        // Only forget the token if the server refused it, not on bad network.
-        if (error.status === 401) localStorage.removeItem(TOKEN_KEY);
-      });
+    let retryTimer: number | undefined;
+    const check = () =>
+      api<{ user: User }>('/auth/me', { token })
+        .then(({ user }) => setSession((now) => now ?? { token, user }))
+        .catch((error: ApiError) => {
+          // Only forget the token if the server refused it. On bad network the
+          // fan is still logged in, so ask again a little later.
+          if (error.status === 401) localStorage.removeItem(TOKEN_KEY);
+          else if (localStorage.getItem(TOKEN_KEY) === token) retryTimer = window.setTimeout(check, 5000);
+        });
+    void check();
+    return () => clearTimeout(retryTimer);
   }, []);
 
   async function enter(path: '/auth/login' | '/auth/signup', body: object) {

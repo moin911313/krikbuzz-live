@@ -11,3 +11,9 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Lets the app open without internet. Not while developing, where old copies of
+// files would only confuse us.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch((error) => console.error('No offline copy:', error));
+}

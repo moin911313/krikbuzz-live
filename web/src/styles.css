@@ -50,7 +50,7 @@ header :focus-visible, .board-more :focus-visible { outline-color: var(--light);
 .message button { margin-top: 12px; }
 
 .board { position: sticky; top: 0; z-index: 2; padding: 6px var(--edge) 10px; background: var(--sky); color: #fff; }
-.board-line { display: flex; justify-content: space-between; }
+.board-line { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
 .team { font-weight: 600; }
 .status { color: var(--light); font-weight: 600; }
 .status.live::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--light); }
@@ -86,6 +86,7 @@ nav :focus-visible { outline-offset: -5px; }
 .match { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .balls, .panel { padding: 18px var(--edge); }
 .panel > section + section { margin-top: 32px; }
+.offline-note { margin-bottom: 16px; padding: 10px 12px; border-left: 4px solid var(--ball); background: #fff; }
 
 .ball { display: grid; grid-template-columns: 2.4rem 36px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
 .ball b { display: block; line-height: 1.3; }

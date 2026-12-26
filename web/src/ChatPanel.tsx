@@ -5,11 +5,12 @@ import { useStickToBottom } from './useChat';
 type Props = {
   messages: ChatMessage[] | null;
   user: User | null;
+  offline: boolean;
   onLogIn: () => void;
   send: (text: string) => Promise<void>;
 };
 
-export function ChatPanel({ messages, user, onLogIn, send }: Props) {
+export function ChatPanel({ messages, user, offline, onLogIn, send }: Props) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ export function ChatPanel({ messages, user, onLogIn, send }: Props) {
   return (
     <section aria-labelledby="chat-title">
       <h2 id="chat-title">Fan chat</h2>
-      {!messages && <p>Loading...</p>}
+      {!messages && !offline && <p>Loading...</p>}
       {messages?.length === 0 && <p>No messages yet. Say something about the match.</p>}
       {messages && messages.length > 0 && (
         // tabIndex lets keyboard users scroll the list. "log" makes screen

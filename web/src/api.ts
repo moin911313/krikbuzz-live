@@ -6,7 +6,7 @@ export class ApiError extends Error {
 }
 
 // One place for every request: adds the login token and turns errors into ApiError.
-export async function api<T>(path: string, options: { body?: unknown; token?: string | null } = {}): Promise<T> {
+export async function api<T>(path: string, options: { body?: unknown; token?: string | null; timeoutMs?: number } = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -16,6 +16,7 @@ export async function api<T>(path: string, options: { body?: unknown; token?: st
         ...(options.token && { authorization: `Bearer ${options.token}` }),
       },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined,
     });
   } catch {
     throw new ApiError('No connection. Check your internet and try again.', 0);

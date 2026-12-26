@@ -5,7 +5,7 @@ type Handlers = {
   onLeaderboard: (rows: LeaderboardRow[]) => void;
   onChat: (message: ChatMessage) => void;
   onCommentary: (lines: CommentaryLine[]) => void;
-  onStatus: (status: 'live' | 'reconnecting' | 'notFound') => void;
+  onStatus: (status: 'live' | 'reconnecting' | 'offline' | 'notFound') => void;
 };
 
 // A live match has a ball every 2.5 seconds. Silence for this long means the
@@ -63,7 +63,8 @@ export function connectToMatch(matchId: string, since: number, { onBall, onLeade
     clearTimeout(silenceTimer);
     if (stopped) return;
     if (code === 4404 || code === 4400) return onStatus('notFound'); // trying again will not help
-    onStatus('reconnecting');
+    // A short break is normal. After a few tries, say that the score is old.
+    onStatus(failures >= 3 || !navigator.onLine ? 'offline' : 'reconnecting');
     // Wait 0.5, 1, 2, 4, then at most 8 seconds. The random part stops all
     // fans from coming back in the same moment after a server restart.
     const delay = Math.min(500 * 2 ** failures, 8000) * (0.5 + Math.random() / 2);

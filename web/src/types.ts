@@ -28,6 +28,7 @@ export type Ball = {
   ended: 'over' | 'innings' | 'game' | null;
   result: string | null;
   commentary: string | null;
+  createdAt: string;
 };
 
 export type CommentaryLine = { seq: number; text: string };

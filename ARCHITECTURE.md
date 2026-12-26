@@ -47,6 +47,7 @@ flowchart TB
 | AI commentary and its check | `server/src/commentary.ts`, `server/src/commentaryCheck.ts` |
 | Ask the match and its check | `server/src/facts.ts`, `server/src/ask.ts` |
 | Reconnecting browser client | `web/src/connectToMatch.ts` |
+| Works without internet | `web/public/sw.js`, `web/src/savedMatch.ts` |
 
 ## Life of one ball
 
@@ -144,6 +145,18 @@ fan only with the next ball.
 A phone can lose its network without closing the connection. The browser reconnects after 10 seconds
 of silence, with growing and random waits. The server pings every 25 seconds and drops connections
 that did not answer the ping before.
+
+## Without internet
+
+- **The website:** a service worker keeps a copy of the page and its files. It asks the server first
+  and uses the copy only when the network fails or needs more than 4 seconds. So an update is never
+  hidden behind an old copy.
+- **The scorecard:** the browser saves the last 60 balls as they arrive. Offline, it shows them with
+  the time of the last ball and never as "Live".
+- **Back online:** the browser asks for everything after the last saved ball, with the same replay as
+  above. If too many balls are missing, it starts again from the newest ones.
+
+API answers are never kept by the service worker, because an old answer could look new.
 
 ## Predictions
 

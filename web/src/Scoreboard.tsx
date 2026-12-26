@@ -26,6 +26,13 @@ function situation(match: Match, ball: Ball): string {
 
 type Props = { match: Match; balls: Ball[]; status: string };
 
+// "4:32 PM", with the date if it was not today.
+function timeOf(ball: Ball): string {
+  const time = new Date(ball.createdAt);
+  const today = time.toDateString() === new Date().toDateString();
+  return time.toLocaleString([], { timeStyle: 'short', ...(!today && { dateStyle: 'medium' }) });
+}
+
 export function Scoreboard({ match, balls, status }: Props) {
   const ball = balls[0]!; // the newest
   const { score } = ball;
@@ -41,7 +48,7 @@ export function Scoreboard({ match, balls, status }: Props) {
         <div className="board-line">
           <p className="team">{ball.battingTeam}</p>
           <p className={`status ${status}`} role="status">
-            {status === 'live' ? 'Live' : 'Reconnecting...'}
+            {status === 'live' ? 'Live' : status === 'offline' ? `Offline, score from ${timeOf(ball)}` : 'Reconnecting...'}
           </p>
         </div>
         <p className="score">

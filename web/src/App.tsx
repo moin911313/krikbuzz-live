@@ -52,7 +52,10 @@ export function App() {
   // wickets and the end of an over, innings or game.
   const news = balls.find((ball) => ball.wicket || ball.ended);
   const logIn = () => setAccountMode('login');
-
+  const offline = status === 'offline';
+  const offlineNote = offline && (
+    <p className="offline-note">You are offline. Predict, chat and ask work again when the internet is back.</p>
+  );
 
   return (
     <>
@@ -100,6 +103,7 @@ export function App() {
             <BallFeed balls={balls} />
           </section>
           <div className="panel" hidden={view !== 'predict'}>
+            {offlineNote}
             <PredictionPanel
               match={match}
               ball={newest}
@@ -111,9 +115,11 @@ export function App() {
             <Leaderboard rows={leaderboard} userId={account.user?.id} />
           </div>
           <div className="panel" hidden={view !== 'chat'}>
-            <ChatPanel messages={chat.messages} user={account.user} onLogIn={logIn} send={chat.send} />
+            {offlineNote}
+            <ChatPanel messages={chat.messages} user={account.user} offline={offline} onLogIn={logIn} send={chat.send} />
           </div>
           <div className="panel" hidden={view !== 'ask'}>
+            {offlineNote}
             <AskPanel matchId="demo" />
           </div>
         </main>
