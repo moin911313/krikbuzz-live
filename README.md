@@ -56,6 +56,8 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | Ask the match, with checked numbers | Done |
 | Online on Render and Supabase | Done: https://krikbuzz-live-m7q2.onrender.com |
 | Tests for the required API contract | Done |
+| Innings summary with 3 highlights from AI, checked | Done |
+| Bonus: wicket notifications, also when the app is closed | Done |
 | Bonus: installable app, scorecard works offline (PWA) | Done |
 | Bonus: ask the match by voice, and hear the answer | Done, in browsers with speech recognition |
 | [ARCHITECTURE.md](ARCHITECTURE.md): diagrams, data model, trade-offs | Done |
@@ -78,3 +80,4 @@ using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 | 26 Dec 2026 | Claude Code | Going online, live 50-fan test, contract tests, ARCHITECTURE.md |
 | 26 Dec 2026 | Claude Code | Offline app: service worker, saved scorecard, tests in Chrome without network |
 | 26 Dec 2026 | Claude Code | Voice for Ask the match |
+| 26 Dec 2026 | Claude Code | Innings summary and wicket notifications |

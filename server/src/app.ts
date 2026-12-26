@@ -7,6 +7,8 @@ import type pg from 'pg';
 import { matchRoutes } from './matches.js';
 import type { Moderate } from './moderation.js';
 import { predictionRoutes } from './predictions.js';
+import { pushRoutes } from './push.js';
+import { summaryRoutes } from './summary.js';
 
 type Options = {
   db: pg.Pool;
@@ -57,6 +59,8 @@ export function createApp({ db, jwtSecret, moderate, askAi, onChatMessage, websi
   );
 
   app.use('/api/matches', askRoutes(db, askAi));
+  app.use('/api/matches', summaryRoutes(db));
+  app.use('/api/matches', pushRoutes(db));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

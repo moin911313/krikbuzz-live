@@ -31,6 +31,30 @@ self.addEventListener('fetch', (event) => {
   // Everything else, such as /api, goes to the server as usual. We never keep it.
 });
 
+// A wicket, sent by server/src/push.ts. This runs also when no page is open.
+self.addEventListener('push', (event) => {
+  const { title, body } = event.data.json();
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/icon-192.png',
+      tag: 'wicket', // a new one replaces the old one, so they never pile up
+      renotify: true,
+    }),
+  );
+});
+
+// A tap opens the match, in the tab that is already there if possible.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const [page] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      await (page ? page.focus() : self.clients.openWindow('/'));
+    })(),
+  );
+});
+
 async function openPage(event) {
   const fresh = fetch(event.request);
   // Also when the answer comes too late for this visit, keep it for the next one.

@@ -21,7 +21,8 @@ function situation(match: Match, ball: Ball): string {
   if (score.target === null) return `Innings 1 of 2, run rate ${score.runRate.toFixed(2)}`;
   const [overs = 0, extraBalls = 0] = score.overs.split('.').map(Number);
   const ballsLeft = match.oversPerInnings * 6 - (overs * 6 + extraBalls);
-  return `Need ${score.target - score.runs} runs from ${ballsLeft} balls`;
+  const need = score.target - score.runs;
+  return `Need ${need} ${need === 1 ? 'run' : 'runs'} from ${ballsLeft} ${ballsLeft === 1 ? 'ball' : 'balls'}`;
 }
 
 type Props = { match: Match; balls: Ball[]; status: string };

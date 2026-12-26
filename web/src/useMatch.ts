@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import { connectToMatch } from './connectToMatch';
 import { readSavedMatch, saveMatch } from './savedMatch';
-import type { Ball, ChatMessage, LeaderboardRow, Match } from './types';
+import type { Ball, ChatMessage, LeaderboardRow, Match, Summary } from './types';
 
 export type MatchStatus = 'loading' | 'live' | 'reconnecting' | 'offline' | 'notFound' | 'error';
 
@@ -16,6 +16,7 @@ export function useMatch(matchId: string, onChat: (message: ChatMessage) => void
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[] | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null); // of the last finished innings
   const [status, setStatus] = useState<MatchStatus>('loading');
   const [attempt, setAttempt] = useState(0);
 
@@ -42,6 +43,7 @@ export function useMatch(matchId: string, onChat: (message: ChatMessage) => void
         if (!canContinue) setBalls([]);
         connect(canContinue ? shownSeq : Math.max(0, found.lastSeq - BALLS_ON_OPEN));
         loadLeaderboard();
+        loadSummary();
       } catch {
         if (gone) return;
         const saved = readSavedMatch(matchId);
@@ -61,6 +63,7 @@ export function useMatch(matchId: string, onChat: (message: ChatMessage) => void
         onStatus: setStatus,
         onLeaderboard: setLeaderboard,
         onChat,
+        onSummary: setSummary,
         // A better line for balls we already show.
         onCommentary: (lines) =>
           setBalls((old) =>
@@ -82,6 +85,14 @@ export function useMatch(matchId: string, onChat: (message: ChatMessage) => void
         .catch(() => {});
     }
 
+    function loadSummary() {
+      api<{ summaries: Summary[] }>(`/matches/${matchId}/summaries`)
+        .then((data) => {
+          if (!gone) setSummary((now) => now ?? data.summaries[0] ?? null);
+        })
+        .catch(() => {});
+    }
+
     void load();
     return () => {
       gone = true;
@@ -96,5 +107,5 @@ export function useMatch(matchId: string, onChat: (message: ChatMessage) => void
     if (match && balls.length > 0) saveMatch({ match, balls });
   }, [match, balls]);
 
-  return { match, balls, leaderboard, status, retry: () => setAttempt((count) => count + 1) };
+  return { match, balls, leaderboard, summary, status, retry: () => setAttempt((count) => count + 1) };
 }

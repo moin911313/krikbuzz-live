@@ -2,12 +2,14 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AccountDialog, type AccountMode } from './AccountDialog';
 import { AskPanel } from './AskPanel';
 import { BallFeed } from './BallFeed';
+import { InningsSummary } from './InningsSummary';
 import { ballText } from './ballText';
 import { ChatPanel } from './ChatPanel';
 import { Leaderboard } from './Leaderboard';
 import { PredictionPanel } from './PredictionPanel';
 import { Scoreboard } from './Scoreboard';
 import { useAccount } from './useAccount';
+import { WicketAlerts } from './WicketAlerts';
 import { useChat } from './useChat';
 import { useMatch } from './useMatch';
 import { usePredictions } from './usePredictions';
@@ -26,7 +28,7 @@ export function App() {
   const account = useAccount();
   const chat = useChat('demo', account.token);
   // Balls, points and chat all come through one WebSocket, opened here.
-  const { match, balls, leaderboard, status, retry } = useMatch('demo', chat.receive);
+  const { match, balls, leaderboard, summary, status, retry } = useMatch('demo', chat.receive);
   const { mine, predict } = usePredictions('demo', account.token, leaderboard);
   const [accountMode, setAccountMode] = useState<AccountMode>('closed');
   const [chosen, setChosen] = useState<View>('balls');
@@ -99,6 +101,8 @@ export function App() {
           </nav>
           {/* Hidden, not removed: a half written message or question stays. */}
           <section className="balls" aria-labelledby="feed-title" hidden={!isWide && view !== 'balls'}>
+            {summary && <InningsSummary summary={summary} openAtStart={isWide} />}
+            <WicketAlerts matchId="demo" gameNo={newest.gameNo} gameOver={newest.ended === 'game'} />
             <h2 id="feed-title">Ball by ball</h2>
             <BallFeed balls={balls} />
           </section>

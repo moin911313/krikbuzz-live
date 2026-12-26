@@ -33,6 +33,16 @@ export type Ball = {
 
 export type CommentaryLine = { seq: number; text: string };
 
+export type Summary = {
+  gameNo: number;
+  innings: number;
+  battingTeam: string;
+  score: string;
+  text: string;
+  highlights: string[];
+  writtenBy: 'ai' | 'template';
+};
+
 export type User = { id: number; email: string; name: string; role: 'fan' | 'admin' };
 
 export type Bucket = '0-5' | '6-10' | '11+';

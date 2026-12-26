@@ -47,6 +47,8 @@ flowchart TB
 | AI commentary and its check | `server/src/commentary.ts`, `server/src/commentaryCheck.ts` |
 | Ask the match and its check | `server/src/facts.ts`, `server/src/ask.ts` |
 | Reconnecting browser client | `web/src/connectToMatch.ts` |
+| Innings summary | `server/src/summary.ts` |
+| Wicket notifications | `server/src/push.ts`, `web/src/pushAlerts.ts`, `web/public/sw.js` |
 | Works without internet | `web/public/sw.js`, `web/src/savedMatch.ts` |
 | Voice for Ask the match | `web/src/useVoice.ts` |
 
@@ -114,6 +116,8 @@ erDiagram
   would look like over 3 of the first, and fans could not predict it again.
 - **Every ball stores the score after it.** The scoreboard needs only the newest ball. The price is
   a few repeated numbers in each row.
+- **Two small tables more:** `innings_summaries` has one report per innings, and `push_subscriptions`
+  has the phones that want wicket alerts for the current game.
 - **Old data is deleted.** We keep 5 games of balls and 1,000 chat messages per match. Without this
   the demo would add about 35,000 rows a day.
 
@@ -159,6 +163,19 @@ that did not answer the ping before.
 
 API answers are never kept by the service worker, because an old answer could look new.
 
+## Wicket notifications
+
+The WebSocket reaches only open pages. For everybody else we use Web Push: the browser gives the phone
+a private address at Google, Apple, Mozilla or Microsoft, we save it, and send each wicket there. The
+service worker wakes up and shows it.
+
+- **Only for one game.** The demo has a wicket about once a minute, forever. So alerts are off until
+  the fan asks, and the server deletes the address when the game ends.
+- **Only known push services.** Our server sends requests to an address that a visitor gives us.
+  Without a list of allowed hosts, they could point it at any computer.
+- **An alert expires after 2 minutes**, because an old wicket is no news. A phone that is gone is deleted.
+- **The keys** that sign the messages are made once and stay in the database.
+
 ## Predictions
 
 - **Locking:** saving a guess and bowling a ball both lock the match row, so one waits for the other.
@@ -176,6 +193,7 @@ each one before a fan sees it.
 |---|---|---|---|
 | **Commentary** | Bowler, batter and result of the ball. No score. | No digits, no milestones, only the players of this ball, the right runs and wicket | The simple line stays |
 | **Ask the match** | Facts counted by our code, each with an id | Every number and player name must be in the facts the AI picked | The fan gets those facts |
+| **Innings summary** | The same kind of facts, about one innings | Numbers and names against the facts each sentence names, and who won | Our own simple report stays |
 
 If no fact fits a question, the fan gets a fixed refusal. In our first trial the AI wrote "takes a
 single to reach fifty", which nobody had told it. That is why the check exists.
