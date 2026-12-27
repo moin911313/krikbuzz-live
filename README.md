@@ -37,6 +37,12 @@ The first start makes all the tables. Optional: put the Supabase certificate in 
 
 ## Logins
 
+A test fan for the live site, https://krikbuzz-live-m7q2.onrender.com:
+
+| Role | Email | Password |
+|---|---|---|
+| Fan | `fan@krikbuzz.test` | `12345678` |
+
 Anyone can sign up, and every new account is a fan. The server creates one admin when it starts,
 using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 
